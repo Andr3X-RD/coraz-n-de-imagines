@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corazón Perfecto con Imágenes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .button-container {
+            margin: 30px 0;
+        }
+        
+        #addButton {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #addButton:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        
+        #addButton:active {
+            transform: translateY(1px);
+        }
+        
+        #addButton:disabled {
+            background: linear-gradient(to right, #cccccc, #999999);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .heart-container {
+            position: relative;
+            width: 400px;
+            height: 370px;
+            margin: 0 auto;
+            margin-bottom: 30px;
+        }
+        
+        .heart-image {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            transform-origin: center;
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .heart-image:hover {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .counter {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .instructions {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+        
+        .completed-message {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 1s ease;
+            height: 50px;
+        }
+        
+        .credits {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+        
+        @media (max-width: 600px) {
+            .heart-container {
+                width: 300px;
+                height: 280px;
+            }
+            
+            .heart-image {
+                width: 45px;
+                height: 45px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Corazón de Imágenes</h1>
+        <p class="subtitle">Agrega imágenes para formar un corazón perfecto</p>
+        
+        <div class="button-container">
+            <button id="addButton">Presionar aquí</button>
+        </div>
+        
+        <div class="counter">
+            Imágenes agregadas: <span id="imageCounter">0</span>/20
+        </div>
+        
+        <div class="heart-container" id="heartContainer"></div>
+        
+        <div class="completed-message" id="completedMessage">
+            ¡Corazón completado! ❤️
+        </div>
+        
+        <div class="instructions">
+            <p>Haz clic en el botón "Presionar aquí" para seleccionar una imagen de tu dispositivo. Las imágenes se colocarán automáticamente formando un corazón perfecto.</p>
+        </div>
+        
+        <div class="credits">
+            © Powered By Banxter Dev
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addButton = document.getElementById('addButton');
+            const heartContainer = document.getElementById('heartContainer');
+            const imageCounter = document.getElementById('imageCounter');
+            const completedMessage = document.getElementById('completedMessage');
+            
+            const maxImages = 20; // Número óptimo de imágenes para un corazón bien definido
+            let currentImageCount = 0;
+            
+            // Coordenadas precalculadas para un corazón perfecto
+            const heartCoordinates = [
+                {x: 200, y: 100}, {x: 170, y: 70}, {x: 230, y: 70},
+                {x: 140, y: 90}, {x: 260, y: 90},
+                {x: 120, y: 120}, {x: 280, y: 120},
+                {x: 110, y: 160}, {x: 290, y: 160},
+                {x: 120, y: 200}, {x: 280, y: 200},
+                {x: 140, y: 230}, {x: 260, y: 230},
+                {x: 170, y: 250}, {x: 230, y: 250},
+                {x: 200, y: 260},
+                {x: 155, y: 130}, {x: 245, y: 130},
+                {x: 180, y: 170}, {x: 220, y: 170}
+            ];
+            
+            addButton.addEventListener('click', function() {
+                if (currentImageCount >= maxImages) return;
+                
+                // Crear un input de tipo file para seleccionar una imagen
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'image/*';
+                
+                fileInput.onchange = function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            // Crear elemento de imagen
+                            const img = document.createElement('img');
+                            img.src = event.target.result;
+                            img.classList.add('heart-image');
+                            
+                            // Obtener coordenadas predefinidas
+                            const coords = heartCoordinates[currentImageCount];
+                            
+                            // Posicionar la imagen
+                            img.style.left = `${coords.x - 30}px`;
+                            img.style.top = `${coords.y - 30}px`;
+                            
+                            heartContainer.appendChild(img);
+                            
+                            currentImageCount++;
+                            imageCounter.textContent = currentImageCount;
+                            
+                            if (currentImageCount === maxImages) {
+                                addButton.disabled = true;
+                                addButton.textContent = 'Corazón completado';
+                                
+                                setTimeout(() => {
+                                    completedMessage.style.opacity = '1';
+                                }, 500);
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                
+                fileInput.click();
+            });
+        });
+    </script>
+</body>
+</html>
